@@ -1,12 +1,45 @@
 import crypto from 'node:crypto';
 import { restaurants, dishes } from './data.js';
+import { save, query } from './db.js';
 
-export const users = new Map(), tokens = new Map();
+const users = new Map(), tokens = new Map();
+export const accounts = new Map();
 const carts = new Map(), confirmations = new Map(), orders = new Map();
 const fail = m => { throw new Error(m); };
-export const issueToken = userId => { const t = crypto.randomBytes(32).toString('hex'); tokens.set(t, userId); return t; };
-export function createUser(profile) {
-  const id = crypto.randomUUID(); users.set(id, { id, ...profile }); return id;
+const sha = t => crypto.createHash('sha256').update(t).digest('hex'); // raw tokens are never stored
+export const userFor = token => users.get(tokens.get(sha(token ?? '')));
+export function issueToken(userId) {
+  const t = crypto.randomBytes(32).toString('hex');
+  tokens.set(sha(t), userId);
+  save('insert into tokens values ($1,$2)', [sha(t), userId]);
+  return t;
+}
+export function createUser(p) {
+  const id = crypto.randomUUID(); users.set(id, { id, ...p });
+  save('insert into users values ($1,$2,$3,$4,$5,$6,$7,$8)',
+    [id, p.diet, p.allergens, p.city, p.budget, p.address ?? null, p.lat ?? null, p.lng ?? null]);
+  return id;
+}
+export function createAccount(email, a) {
+  accounts.set(email, a);
+  save('insert into accounts values ($1,$2,$3,$4)', [email, a.salt, a.hash, a.userId]);
+}
+const saveCart = (userId, cart) => save(
+  'insert into carts values ($1,$2) on conflict (user_id) do update set items = $2',
+  [userId, JSON.stringify([...cart])]);
+
+export async function load() {            // restore everything after a restart
+  for (const u of await query('select * from users'))
+    users.set(u.id, { ...u, budget: Number(u.budget) });
+  for (const t of await query('select * from tokens')) tokens.set(t.hash, t.user_id);
+  for (const a of await query('select * from accounts'))
+    accounts.set(a.email, { salt: a.salt, hash: a.hash, userId: a.user_id });
+  for (const c of await query('select * from carts')) carts.set(c.user_id, new Map(c.items));
+  for (const c of await query('select * from confirmations'))
+    confirmations.set(c.id, { userId: c.user_id, snapshot: c.snapshot, expires: Number(c.expires) });
+  for (const o of await query('select * from orders'))
+    orders.set(o.id, { userId: o.user_id, items: o.items, total: Number(o.total),
+      placedAt: Number(o.placed_at), cancelled: o.cancelled });
 }
 
 // Guardrails: fail closed when data is missing.
@@ -79,6 +112,7 @@ export function addToCart(user, { dish_id, quantity }) {
     cart.set(dish_id, quantity);
   }
   carts.set(user.id, cart);
+  saveCart(user.id, cart);
   return viewCart(user);
 }
 
@@ -96,6 +130,7 @@ function check(user) {
 export function previewOrder(user) {
   const cart = check(user), id = crypto.randomUUID();
   confirmations.set(id, { userId: user.id, snapshot: JSON.stringify(cart), expires: Date.now() + 5 * 60_000 });
+  save('insert into confirmations values ($1,$2,$3,$4)', [id, user.id, ...[confirmations.get(id).snapshot, confirmations.get(id).expires]]);
   return { ...cart, confirmation_id: id, over_budget: cart.total > user.budget,
     requires_extra_confirmation: cart.total > 2000 };
 }
@@ -108,8 +143,12 @@ export function placeOrder(user, { confirmation_id, confirm_high_value }) {
   if (cart.total > 2000 && !confirm_high_value) fail('Over ₹2,000: ask the user again, then set confirm_high_value');
   confirmations.delete(confirmation_id);
   carts.delete(user.id);
+  save('delete from confirmations where id = $1', [confirmation_id]);
+  save('delete from carts where user_id = $1', [user.id]);
   const id = crypto.randomUUID();
   orders.set(id, { userId: user.id, ...cart, placedAt: Date.now(), cancelled: false });
+  const o = orders.get(id);
+  save('insert into orders values ($1,$2,$3,$4,$5,false)', [id, user.id, JSON.stringify(o.items), o.total, o.placedAt]);
   return { order_id: id, status: 'PLACED', total: cart.total };
 }
 
@@ -128,5 +167,6 @@ export function cancelOrder(user, { order_id }) {
   const t = trackOrder(user, { order_id });
   if (!['PLACED', 'ACCEPTED'].includes(t.status)) fail(`Cannot cancel: ${t.status}`);
   own(user, order_id).cancelled = true;
+  save('update orders set cancelled = true where id = $1', [order_id]);
   return { ...t, status: 'CANCELLED' };
 }

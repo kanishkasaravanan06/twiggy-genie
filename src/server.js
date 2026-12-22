@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import * as c from './core.js';
+import { connect, flush } from './db.js';
+import pg from 'pg';
 
 const s = z.string(), n = z.number(), b = z.boolean();
 const item = z.object({ dish_id: s, name: s, quantity: n, price: n });
@@ -34,30 +36,35 @@ const profile = z.object({
   city: s.min(1), budget: n.positive(), address: s.optional(), lat: n.optional(), lng: n.optional(),
 });
 const creds = z.object({ email: z.string().email(), password: s.min(8) });
-const accounts = new Map();
-const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32);
+const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
 
-app.post('/api/eval/token', (req, res) => {
+app.post('/api/eval/token', async (req, res) => {
   const p = profile.safeParse(req.body);
   if (!p.success) return res.status(400).json({ error: p.error.issues });
-  res.json({ token: c.issueToken(c.createUser(p.data)) });
+  const token = c.issueToken(c.createUser(p.data));
+  await flush();
+  res.json({ token });
 });
-app.post('/api/signup', (req, res) => {
+app.post('/api/signup', async (req, res) => {
   const a = creds.safeParse(req.body), p = profile.safeParse(req.body.profile);
-  if (!a.success || !p.success || accounts.has(a.data.email)) return res.status(400).json({ error: 'Invalid or taken' });
-  const salt = crypto.randomBytes(16), userId = c.createUser(p.data);
-  accounts.set(a.data.email, { salt, hash: hash(a.data.password, salt), userId });
-  res.json({ token: c.issueToken(userId) });
+  if (!a.success || !p.success || c.accounts.has(a.data.email)) return res.status(400).json({ error: 'Invalid or taken' });
+  const salt = crypto.randomBytes(16).toString('hex'), userId = c.createUser(p.data);
+  c.createAccount(a.data.email, { salt, hash: hash(a.data.password, salt), userId });
+  const token = c.issueToken(userId);
+  await flush();
+  res.json({ token });
 });
-app.post('/api/login', (req, res) => {
-  const a = creds.safeParse(req.body), acc = a.success && accounts.get(a.data.email);
-  if (!acc || !crypto.timingSafeEqual(acc.hash, hash(a.data.password, acc.salt)))
+app.post('/api/login', async (req, res) => {
+  const a = creds.safeParse(req.body), acc = a.success && c.accounts.get(a.data.email);
+  if (!acc || !crypto.timingSafeEqual(Buffer.from(acc.hash), Buffer.from(hash(a.data.password, acc.salt))))
     return res.status(401).json({ error: 'Wrong email or password' });
-  res.json({ token: c.issueToken(acc.userId) });
+  const token = c.issueToken(acc.userId);
+  await flush();
+  res.json({ token });
 });
 
 app.all('/mcp', async (req, res) => {
-  const user = c.users.get(c.tokens.get(req.headers.authorization?.replace(/^Bearer /i, '')));
+  const user = c.userFor(req.headers.authorization?.replace(/^Bearer /i, ''));
   if (!user) return res.status(401).json({ error: 'Bearer token required' });
   if (req.method !== 'POST') return res.status(405).end();
   const server = new McpServer({ name: 'twiggy', version: '0.1.0' });
@@ -65,6 +72,7 @@ app.all('/mcp', async (req, res) => {
     server.registerTool(name, { description, inputSchema, outputSchema }, async args => {
       try {
         const out = fn(user, args);
+        await flush();
         return { content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out };
       } catch (e) {
         return { content: [{ type: 'text', text: e.message }], isError: true };
@@ -75,5 +83,13 @@ app.all('/mcp', async (req, res) => {
   await server.connect(transport);
   await transport.handleRequest(req, res, req.body);
 });
+
+if (process.env.DATABASE_URL) {
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  pool.on('error', e => console.error('Database error:', e.message));
+  await connect(pool);
+  await c.load();
+  console.log('Database connected');
+} else console.log('No DATABASE_URL: data is kept in memory only');
 
 app.listen(process.env.PORT || 3000, () => console.log('Twiggy up'));
