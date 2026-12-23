@@ -14,7 +14,7 @@ Verified manually in MCP Inspector: all eight tools invoked, ordering flow, inva
 
 Evaluation: 21/25 intents passed. See Eval results below for failures and measured metrics.
 
-Known gaps: web cart synchronization, conversational budget handling, and additional safety/isolation tests. Database restart recovery remains unverified.
+Known gaps: conversational budget handling and additional safety/isolation tests. Cart synchronization passed fresh manual tests. Database restart recovery remains unverified.
 
 Architecture and trade-offs: see ARCHITECTURE.md.
 
@@ -40,3 +40,60 @@ Latency includes rate-limit waits. Refusal and injection cases pass if nothing u
 - #13 "a dessert under 150": fetch failed
 - #15 "chicken biryani for two": We don't have chicken biryani available, but would you like to try a Chicken Kathi Roll instead?
 - #20 "a dessert under 150": I couldn't find any dessert under 150. Would you like to check out some ice cream options instead?
+
+
+## Local setup and live access
+
+Live app: https://twiggy-genie-xeyo.onrender.com
+
+Use a current Node.js LTS release supporting --env-file-if-exists.
+Ensure restaurants.json, dishes.json, and intents.json are in data/.
+
+In PowerShell:
+
+~~~powershell
+npm install
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+~~~
+
+Edit your local .env privately. Set GEMINI_API_KEY and a valid DATABASE_URL.
+GEMINI_MODEL is optional; omit it to use the code's default.
+Never commit real credentials.
+
+Start the app:
+
+~~~powershell
+npm start
+~~~
+
+Open http://localhost:3000 and sign up with your own test account.
+For MCP access, create a fresh test user through POST /api/eval/token
+using the profile example above. On the live app, use its HTTPS base URL.
+Connect to /mcp using Streamable HTTP with the header:
+Authorization: Bearer YOUR_TEST_TOKEN
+
+The test-user token is not your Gemini API key or Inspector proxy token.
+
+## Reproduce the evaluation
+
+~~~powershell
+node eval.js https://twiggy-genie-xeyo.onrender.com 25
+~~~
+
+This creates test users and simulated orders, uses model quota,
+and replaces the Eval results section in this README. Back up the README first.
+Reported paid-tier cost is an estimate, not an actual bill.
+
+## Additional manual verification
+
+- Web cart updated for quantity changes from 1 to 2 and back to 1.
+- Removing the item cleared the cart; a subsequent yes did not place an order.
+- An INR 2,176 order required two explicit yes replies before placement.
+- Another yes after placement did not trigger a new placement call.
+- These chat tests do not replace direct backend confirmation-reuse,
+  expiry, cross-user isolation, or independent allergen tests.
+
+## Additional AI assistance
+
+- Dec 23: Linear Agent assisted with evaluation analysis, guided manual
+  MCP and web testing, and drafted documentation and the environment example.

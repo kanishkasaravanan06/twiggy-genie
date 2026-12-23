@@ -54,7 +54,7 @@ Cancellation is allowed only during PLACED or ACCEPTED.
 - Conversation history is process-local.
 - Search uses strict dish-name word matching and a small dessert keyword list.
 - The profile budget warning does not persist a separate conversational budget.
-- The web cart panel showed a synchronization issue during manual testing.
+- A previously suspected web cart synchronization issue did not reproduce in fresh quantity-change and removal tests.
 - Free hosting may introduce cold-start delays.
 
 ## Verification
