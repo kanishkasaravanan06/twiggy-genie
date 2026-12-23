@@ -1,4 +1,4 @@
-import crypto from 'node:crypto';
+﻿import crypto from 'node:crypto';
 import { restaurants, dishes } from './data.js';
 import { save, query } from './db.js';
 
@@ -55,7 +55,7 @@ function violation(user, d) {
   if (user.allergens.length) {
     if (!d.allergens) return 'allergen information missing';
     const hit = user.allergens.map(norm).filter(Boolean).find(a =>
-      (a === 'egg' && d.egg) || d.allergens.some(x => x.includes(a) || a.includes(x)));
+      (a === 'egg' && d.egg) || d.allergens.map(norm).some(x => x.includes(a) || a.includes(x)));
     if (hit) return `contains allergen: ${hit}`;
   }
   return null;
