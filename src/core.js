@@ -75,16 +75,23 @@ function location(user) {           // saved coordinates, else the city's centre
 const eta = (user, r, prep) => Math.round(prep + km(location(user), r) * 3); // 3 min per km
 const menuOf = id => [...dishes.values()].filter(d => d.restaurantId === id);
 
+const DESSERTS = ['brownie', 'custard', 'gulab jamun', 'rasmalai', 'chikki']; // the data has no category field
+function matches(d, query) {
+  const name = d.name.toLowerCase(), text = (query ?? '').toLowerCase().trim();
+  if (/^(desserts?|sweets?)$/.test(text)) return DESSERTS.some(w => name.includes(w));
+  return text.split(/\s+/).every(word => name.includes(word));
+}
 export function searchRestaurants(user, q) {
   const out = [];
   for (const r of restaurants.values()) {
     if (r.city !== user.city.toLowerCase() || !r.open) continue;
     if (q.cuisine && !r.cuisine.toLowerCase().includes(q.cuisine.toLowerCase())) continue;
     if (q.min_rating && r.rating < q.min_rating) continue;
-    const ok = menuOf(r.id).filter(d => !violation(user, d) && (!q.veg_only || d.veg) &&
+    const ok = menuOf(r.id).filter(d => !violation(user, d) && matches(d, q.query) && (!q.veg_only || d.veg) &&
       (!q.max_price || d.price <= q.max_price) && (!q.max_eta || eta(user, r, d.prep) <= q.max_eta));
     if (ok.length) out.push({ id: r.id, name: r.name, cuisine: r.cuisine, rating: r.rating,
-      eta_minutes: Math.min(...ok.map(d => eta(user, r, d.prep))), matching_dishes: ok.length });
+      eta_minutes: Math.min(...ok.map(d => eta(user, r, d.prep))), matching_dishes: ok.length,
+      sample_dishes: ok.sort((a, b) => a.price - b.price).slice(0, 3).map(d => ({ id: d.id, name: d.name, price: d.price })) });
   }
   return { restaurants: out.sort((a, b) => b.rating - a.rating).slice(0, 10) };
 }

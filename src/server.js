@@ -15,8 +15,9 @@ const order = { order_id: s, status: s, total: n };
 
 const TOOLS = [
   ['search_restaurants', 'Search open restaurants in the user city, filtered by their diet and allergens', c.searchRestaurants,
-    { cuisine: s.optional(), veg_only: b.optional(), max_price: n.optional(), min_rating: n.optional(), max_eta: n.optional() },
-    { restaurants: z.array(z.object({ id: s, name: s, cuisine: s, rating: n, eta_minutes: n, matching_dishes: n })) }],
+    { query: s.optional().describe('dish name such as "chicken biryani", or "dessert"'), cuisine: s.optional(), veg_only: b.optional(), max_price: n.optional(), min_rating: n.optional(), max_eta: n.optional() },
+    { restaurants: z.array(z.object({ id: s, name: s, cuisine: s, rating: n, eta_minutes: n, matching_dishes: n,
+      sample_dishes: z.array(z.object({ id: s, name: s, price: n })) })) }],
   ['get_menu', 'Dishes this user can safely eat', c.getMenu, { restaurant_id: s },
     { open: b, dishes: z.array(z.object({ id: s, name: s, price: n, spice: s, eta_minutes: n })) }],
   ['add_to_cart', 'Set a dish quantity (0 removes it)', c.addToCart, { dish_id: s, quantity: n.int().min(0).max(50) }, cart],
