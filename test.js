@@ -1,7 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
-const base = 'http://localhost:3000';
+const base = process.env.BASE || 'http://localhost:3000';
 const res = await fetch(`${base}/api/eval/token`, {
   method: 'POST', headers: { 'content-type': 'application/json' },
   body: JSON.stringify({ diet: 'veg', allergens: ['peanut'], city: 'Chennai', budget: 500 }),
