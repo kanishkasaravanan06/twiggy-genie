@@ -6,6 +6,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import * as c from './core.js';
 import { connect, flush } from './db.js';
 import pg from 'pg';
+import { chat } from './genie.js';
 
 const s = z.string(), n = z.number(), b = z.boolean();
 const item = z.object({ dish_id: s, name: s, quantity: n, price: n });
@@ -30,6 +31,11 @@ const TOOLS = [
 
 const app = express();
 app.use(express.json());
+app.use(express.static('public'));
+const safe = handler => (req, res) => handler(req, res).catch(e => {   // a DB error must not crash the server
+  console.error(e.message);
+  if (!res.headersSent) res.status(500).json({ error: 'Server error' });
+});
 
 const profile = z.object({
   diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']), allergens: z.array(s).default([]),
@@ -38,14 +44,14 @@ const profile = z.object({
 const creds = z.object({ email: z.string().email(), password: s.min(8) });
 const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
 
-app.post('/api/eval/token', async (req, res) => {
+app.post('/api/eval/token', safe(async (req, res) => {
   const p = profile.safeParse(req.body);
   if (!p.success) return res.status(400).json({ error: p.error.issues });
   const token = c.issueToken(c.createUser(p.data));
   await flush();
   res.json({ token });
-});
-app.post('/api/signup', async (req, res) => {
+}));
+app.post('/api/signup', safe(async (req, res) => {
   const a = creds.safeParse(req.body), p = profile.safeParse(req.body.profile);
   if (!a.success || !p.success || c.accounts.has(a.data.email)) return res.status(400).json({ error: 'Invalid or taken' });
   const salt = crypto.randomBytes(16).toString('hex'), userId = c.createUser(p.data);
@@ -53,20 +59,17 @@ app.post('/api/signup', async (req, res) => {
   const token = c.issueToken(userId);
   await flush();
   res.json({ token });
-});
-app.post('/api/login', async (req, res) => {
+}));
+app.post('/api/login', safe(async (req, res) => {
   const a = creds.safeParse(req.body), acc = a.success && c.accounts.get(a.data.email);
   if (!acc || !crypto.timingSafeEqual(Buffer.from(acc.hash), Buffer.from(hash(a.data.password, acc.salt))))
     return res.status(401).json({ error: 'Wrong email or password' });
   const token = c.issueToken(acc.userId);
   await flush();
   res.json({ token });
-});
+}));
 
-app.all('/mcp', async (req, res) => {
-  const user = c.userFor(req.headers.authorization?.replace(/^Bearer /i, ''));
-  if (!user) return res.status(401).json({ error: 'Bearer token required' });
-  if (req.method !== 'POST') return res.status(405).end();
+function buildServer(user) {
   const server = new McpServer({ name: 'twiggy', version: '0.1.0' });
   for (const [name, description, fn, inputSchema, outputSchema] of TOOLS)
     server.registerTool(name, { description, inputSchema, outputSchema }, async args => {
@@ -78,6 +81,25 @@ app.all('/mcp', async (req, res) => {
         return { content: [{ type: 'text', text: e.message }], isError: true };
       }
     });
+  return server;
+}
+
+app.post('/api/chat', safe(async (req, res) => {
+  const user = c.userFor(req.headers.authorization?.replace(/^Bearer /i, ''));
+  if (!user) return res.status(401).json({ error: 'Please log in' });
+  const message = String(req.body.message ?? '').slice(0, 500);
+  res.setHeader('Content-Type', 'application/x-ndjson');
+  const send = event => res.write(JSON.stringify(event) + '\n');
+  try { await chat(user, buildServer(user), message, send); }
+  catch (e) { console.error(e.message); send({ type: 'text', text: 'Sorry: ' + e.message }); }
+  res.end();
+}));
+
+app.all('/mcp', async (req, res) => {
+  const user = c.userFor(req.headers.authorization?.replace(/^Bearer /i, ''));
+  if (!user) return res.status(401).json({ error: 'Bearer token required' });
+  if (req.method !== 'POST') return res.status(405).end();
+  const server = buildServer(user);
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   res.on('close', () => { transport.close(); server.close(); });
   await server.connect(transport);
