@@ -32,7 +32,7 @@ async function gemini(contents, functionDeclarations, send, attempt = 0) {
   return content;
 }
 
-export async function chat(user, server, message, send) {
+function fixPrice(args, message) { const m = message.replace(/,/g, "").match(/(?:under|below|within|less than|\u20b9|\brs\.?)\s*(?:\u20b9|rs\.?)?\s*(\d{2,6})(?!\d|\s*min)/i); if (m) args.max_price = Number(m[1]); else if (args.max_price < 20) delete args.max_price; } export async function chat(user, server, message, send) {
   const session = sessions.get(user.id) ?? { history: [], pending: null };
   sessions.set(user.id, session);
   const client = new Client({ name: 'genie', version: '0.1.0' });
@@ -76,7 +76,7 @@ export async function chat(user, server, message, send) {
       const parts = [];
       let preview = null;
       for (const { id, name, args } of calls) {
-        const out = name === 'place_order' ? { error: 'Not allowed' } : await call(name, args ?? {});
+        if (name === "search_restaurants" && args) fixPrice(args, message); const out = name === 'place_order' ? { error: 'Not allowed' } : await call(name, args ?? {});
         if (name === 'preview_order' && !out.error) preview = out;
         else if (name === 'add_to_cart') { preview = null; session.pending = null; }
         parts.push({ functionResponse: { id, name, response: out } });
