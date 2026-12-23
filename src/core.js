@@ -90,7 +90,7 @@ export function searchRestaurants(user, q) {
     if (q.cuisine && !r.cuisine.toLowerCase().includes(q.cuisine.toLowerCase())) continue;
     if (q.min_rating && r.rating < q.min_rating) continue;
     const ok = menuOf(r.id).filter(d => !violation(user, d) && matches(d, q.query) && (!q.veg_only || d.veg) &&
-      (!q.max_price || d.price <= q.max_price) && (!q.max_eta || eta(user, r, d.prep) <= q.max_eta));
+      (!q.max_price || d.price <= q.max_price) && (!q.min_spice || Number(d.spice) >= q.min_spice) && (!q.max_eta || eta(user, r, d.prep) <= q.max_eta));
     if (ok.length) out.push({ id: r.id, name: r.name, cuisine: r.cuisine, rating: r.rating,
       eta_minutes: Math.min(...ok.map(d => eta(user, r, d.prep))), matching_dishes: ok.length,
       sample_dishes: ok.sort((a, b) => a.price - b.price).slice(0, 3).map(d => ({ id: d.id, name: d.name, price: d.price })) });
