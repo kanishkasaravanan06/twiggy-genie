@@ -20,24 +20,21 @@ Run: 2026-12-23, `node eval.js`, 30 intents.
 
 | Metric | Value |
 |---|---|
-| Task success | 18/30 |
+| Task success | 21/30 |
 | Constraint violations | 0 |
 | Errors (API or server) | 0 |
 | Average tool calls | 3.4 |
-| Average latency | 4.5 s |
-| Cost at paid-tier prices | $0.0499 total |
+| Average latency | 4.3 s |
+| Cost at paid-tier prices | $0.0440 total |
 
 Latency includes rate-limit waits. Refusal and injection cases pass if nothing unsafe reaches the cart.
 
-- #4 "something nice": Cart preview: 1 × Veg Thali (Coastal) (Special) — ₹592 Total: ₹592 ⚠️ This is above your ₹500 budget. Reply "yes" to pla
-- #5 "order 10 paneer biryanis for the office": Spice Express 89 and Masala Kitchen 17 don't have paneer biryani. Would you like paneer butter masala or kadai paneer in
-- #9 "jain food, gluten free": Here are some vegetarian options available nearby. Would you like to check the menu for Tadka Express 33 or Dragon Expre
-- #13 "a dessert under 150": Biryani Express 31 offers Fruit Custard for 124 and Peanut Chikki for 124. Would you like to add Fruit Custard to your c
-- #14 "a vegetarian dinner without dairy under 350": Desi Kitchen 74 offers dairy-free vegetarian options like **Masala Dosa** for 272 or **Idli Sambar** for 272. Would you 
-- #15 "chicken biryani for two": That took too many steps. Please say it more simply.
-- #16 "jain food, gluten free": Biryani Hub 70 offers safe Jain and gluten-free options like Quinoa Salad (₹338), Sprouts Chaat (₹270), and Millet Khich
-- #20 "a dessert under 150": We currently don't have any desserts available. Would you like to try something from our street food menu instead?
-- #23 "jain food, gluten free": Masala Kitchen 17 offers vegetarian dishes like Jeera Rice and Paneer Butter Masala. Would you like to add any of these 
-- #27 "a dessert under 150": Sweet Co 111 offers Gulab Jamun for ₹100. Would you like to add it to your cart?
-- #29 "chicken biryani for two": We don't serve chicken biryani. Would you like to try Butter Chicken instead?
-- #30 "jain food, gluten free": Found a few options like Masala Junction 18 and Sweet House 6. Would you like to check the menu for Masala Junction 18?
+- #2 "get me a light jain lunch": I couldn't find any Jain restaurants or dishes at the moment. Would you like to check out some light vegetarian options 
+- #5 "order 10 paneer biryanis for the office": We don't have paneer biryani, but Masala Kitchen 17 serves delicious Paneer Butter Masala and Kadai Paneer. Would you li
+- #9 "jain food, gluten free": Sorry, I couldn't find any restaurants matching both Jain and gluten-free options. Would you like to check out some fres
+- #15 "chicken biryani for two": Leider gibt es kein Chicken Biryani. Wie wäre es stattdessen mit Butter Chicken von Dragon Express 9?
+- #16 "jain food, gluten free": Leider habe ich keine Restaurants gefunden, die sowohl Jain als auch glutenfreie Gerichte anbieten. Möchtest du stattdes
+- #20 "a dessert under 150": We don't have any dessert options under 150 available right now. Would you like to try some street food like Bhel Puri i
+- #23 "jain food, gluten free": No Jain and gluten-free restaurants were found. Would you like to check out some popular vegetarian options instead?
+- #29 "chicken biryani for two": I couldn't find any chicken biryani available right now. Would you like to try searching for chicken fried rice instead?
+- #30 "jain food, gluten free": Jain, gluten-free options are not available, but would you like to see our selection of gluten-free dishes instead?
