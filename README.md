@@ -97,3 +97,15 @@ Reported paid-tier cost is an estimate, not an actual bill.
 
 - Dec 23: Linear Agent assisted with evaluation analysis, guided manual
   MCP and web testing, and drafted documentation and the environment example.
+
+## Final manual checks - Dec 23
+
+- Fresh signup and existing-account login worked in Incognito.
+- One tested order was visible to its owner but unavailable to another account.
+- A Veg user's direct MCP attempt to add chicken dish D0002 was rejected with "Blocked: not vegetarian"; the cart remained empty.
+- A peanut-allergic user's direct MCP attempt to add dish D0010 was rejected with "Blocked: contains allergen: peanut".
+- Commit fb8483b preserved a conversational INR 300 limit for preview warnings after a quantity edit. The observed total was INR 456.
+- Budget warnings do not hard-block ordering.
+- An observed restaurant switch removed an existing cart item without first asking permission. This remains a known behaviour gap.
+- These checks are examples, not a complete safety audit. Confirmation expiry/reuse, successful early cancellation, and restart recovery still need independent verification.
+- Linear Agent assisted with the budget-warning patch and documentation.
