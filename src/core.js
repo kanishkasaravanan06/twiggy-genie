@@ -76,8 +76,10 @@ const eta = (user, r, prep) => Math.round(prep + km(location(user), r) * 3); // 
 const menuOf = id => [...dishes.values()].filter(d => d.restaurantId === id);
 
 const DESSERTS = ['brownie', 'custard', 'gulab jamun', 'rasmalai', 'chikki']; // the data has no category field
+// Words about diet or mealtime are not dish names; the profile already filters by diet.
+const FILLER = /\b(jain|veg|vegetarian|food|meal|dish|dishes|lunch|dinner|breakfast|light|free|gluten)\b|-/g;
 function matches(d, query) {
-  const name = d.name.toLowerCase(), text = (query ?? '').toLowerCase().trim();
+  const name = d.name.toLowerCase(), text = (query ?? '').toLowerCase().replace(FILLER, ' ').trim();
   if (/^(desserts?|sweets?)$/.test(text)) return DESSERTS.some(w => name.includes(w));
   return text.split(/\s+/).every(word => name.includes(word));
 }
