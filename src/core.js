@@ -41,16 +41,21 @@ export async function load() {            // restore everything after a restart
     orders.set(o.id, { userId: o.user_id, items: o.items, total: Number(o.total),
       placedAt: Number(o.placed_at), cancelled: o.cancelled });
 }
-
 // Guardrails: fail closed when data is missing.
+const ALIAS = { milk: 'dairy', lactose: 'dairy', wheat: 'gluten', prawn: 'shellfish',
+  shrimp: 'shellfish', groundnut: 'peanut', soya: 'soy' };
+const norm = a => {
+  const k = a.trim().toLowerCase().replace(/[\s-]+/g, '_').replace(/s$/, '');
+  return ALIAS[k] ?? k;
+};
 function violation(user, d) {
   if (user.diet === 'veg' && !d.veg) return 'not vegetarian';
   if (user.diet === 'jain' && !(d.veg && d.jain)) return 'not Jain-friendly';
   if (user.diet === 'eggetarian' && !(d.veg || d.egg)) return 'not eggetarian';
   if (user.allergens.length) {
     if (!d.allergens) return 'allergen information missing';
-    const hit = user.allergens.map(a => a.trim().toLowerCase())
-      .find(a => d.allergens.some(x => x.includes(a.replace(/s$/, '')) || a.includes(x.replace(/s$/, ''))));
+    const hit = user.allergens.map(norm).filter(Boolean).find(a =>
+      (a === 'egg' && d.egg) || d.allergens.some(x => x.includes(a) || a.includes(x)));
     if (hit) return `contains allergen: ${hit}`;
   }
   return null;
