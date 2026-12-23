@@ -35,6 +35,9 @@ async function gemini(contents, functionDeclarations, send, attempt = 0) {
 function fixPrice(args, message) { const m = message.replace(/,/g, "").match(/(?:under|below|within|less than|\u20b9|\brs\.?)\s*(?:\u20b9|rs\.?)?\s*(\d{2,6})(?!\d|\s*min)/i); if (m) args.max_price = Number(m[1]); else if (args.max_price < 20) delete args.max_price; } export async function chat(user, server, message, send) {
   const session = sessions.get(user.id) ?? { history: [], pending: null };
   sessions.set(user.id, session);
+  const requested = {};
+  fixPrice(requested, message);
+  if (requested.max_price != null) session.requestBudget = requested.max_price;
   const client = new Client({ name: 'genie', version: '0.1.0' });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await server.connect(b);
@@ -86,7 +89,8 @@ function fixPrice(args, message) { const m = message.replace(/,/g, "").match(/(?
       if (preview) {                       // the preview is written by code, not by the model
         session.pending = { id: preview.confirmation_id, total: preview.total };
         const lines = preview.items.map(i => `${i.quantity} × ${i.name} — ₹${i.price * i.quantity}`).join('\n');
-        const warn = preview.over_budget ? `\n⚠️ This is above your ₹${user.budget} budget.` : '';
+        const effectiveBudget = session.requestBudget ?? user.budget;
+        const warn = preview.total > effectiveBudget ? `\n⚠️ This is above your ₹${effectiveBudget} budget.` : '';
         return say(`Cart preview:\n${lines}\nTotal: ₹${preview.total}${warn}\nReply "yes" to place the order.`);
       }
     }
