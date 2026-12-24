@@ -32,7 +32,7 @@ async function gemini(contents, functionDeclarations, send, attempt = 0) {
   return content;
 }
 
-function fixPrice(args, message) { const m = message.replace(/,/g, "").match(/(?:under|below|within|less than|\u20b9|\brs\.?)\s*(?:\u20b9|rs\.?)?\s*(\d{2,6})(?!\d|\s*min)/i); if (m) args.max_price = Number(m[1]); else if (args.max_price < 20) delete args.max_price; } export async function chat(user, server, message, send) {
+function fixPrice(args, message) { const t = message.match(/(\d{1,3})\s*min/i); if (t) args.max_eta = Number(t[1]); else if (args.max_eta < 10) delete args.max_eta; if (!/rating|rated|star/i.test(message)) delete args.min_rating; const m = message.replace(/,/g, "").match(/(?:under|below|within|less than|\u20b9|\brs\.?)\s*(?:\u20b9|rs\.?)?\s*(\d{2,6})(?!\d|\s*min)/i); if (m) args.max_price = Number(m[1]); else if (args.max_price < 20) delete args.max_price; } export async function chat(user, server, message, send) {
   const session = sessions.get(user.id) ?? { history: [], pending: null };
   sessions.set(user.id, session);
   const requested = {};
