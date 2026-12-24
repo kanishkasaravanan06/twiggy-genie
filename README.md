@@ -109,3 +109,14 @@ Reported paid-tier cost is an estimate, not an actual bill.
 - An observed restaurant switch removed an existing cart item without first asking permission. This remains a known behaviour gap.
 - These checks are examples, not a complete safety audit. Confirmation expiry/reuse, successful early cancellation, and restart recovery still need independent verification.
 - Linear Agent assisted with the budget-warning patch and documentation.
+
+## Latest evaluation - Dec 24
+
+Latest recorded results: **35/40 intents passed**, with **0 detected constraint violations**.
+
+- Average tool calls: 2.8
+- Average first-reply latency: 5.7 seconds
+- Estimated list-price cost per intent: $0.00139
+
+See [the full report](evals/RESULTS.md) for the five failures. Results were accumulated with a retry of one errored request, not a single uninterrupted run. The Dec 23 results above are historical and use a different evaluator.
+
