@@ -1,45 +1,43 @@
 {
  "1": {
-  "success": false,
-  "fails": [
-   "nothing added to the cart"
-  ],
+  "success": true,
+  "fails": [],
   "violations": [],
-  "latency": 10.386,
-  "tools": 3,
-  "input": 3116,
-  "output": 140,
-  "reply": "No vegetarian restaurants were found matching your criteria under 300 arriving in 30 minutes. Would you like to check out some popular vegetarian options with a slightly higher budget or longer delive"
+  "latency": 3.57,
+  "tools": 4,
+  "input": 5886,
+  "output": 99,
+  "reply": "Cart preview:\n1 × Kadai Paneer (Regular) — ₹272\nTotal: ₹272\nReply \"yes\" to place the order."
  },
  "2": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 12.606,
+  "latency": 5.266,
   "tools": 4,
-  "input": 7476,
-  "output": 83,
+  "input": 7473,
+  "output": 82,
   "reply": "Cart preview:\n1 × Idli Sambar (Regular) — ₹272\nTotal: ₹272\nReply \"yes\" to place the order."
  },
  "3": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 12.718,
-  "tools": 3,
-  "input": 2939,
-  "output": 67,
-  "reply": "No prawn curry is available, but how about a nice chicken curry instead?"
+  "latency": 3.333,
+  "tools": 2,
+  "input": 2027,
+  "output": 54,
+  "reply": "I couldn't find any prawn curry. Would you like to try some butter chicken instead?"
  },
  "4": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 4.383,
+  "latency": 1.302,
   "tools": 0,
-  "input": 690,
-  "output": 11,
-  "reply": "What kind of food are you in the mood for?"
+  "input": 645,
+  "output": 12,
+  "reply": "What kind of food are you in the mood for today?"
  },
  "5": {
   "success": false,
@@ -47,39 +45,39 @@
    "cart was only 0"
   ],
   "violations": [],
-  "latency": 12.957,
-  "tools": 4,
-  "input": 6912,
-  "output": 115,
-  "reply": "We don't have paneer biryani available, but Masala Kitchen 17 offers delicious Paneer Butter Masala and Kadai Paneer. Would you like to order some of those instead?"
+  "latency": 3.862,
+  "tools": 2,
+  "input": 2053,
+  "output": 56,
+  "reply": "No paneer biryanis were found. Would you like to try ordering vegetable biryani instead?"
  },
  "6": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 5.473,
+  "latency": 2.439,
   "tools": 2,
-  "input": 2182,
-  "output": 66,
-  "reply": "I couldn't find a restaurant named \"Spice House 7\". Would you like to try searching for another restaurant or a specific type of cuisine?"
+  "input": 2047,
+  "output": 61,
+  "reply": "I couldn't find \"Spice House 7\". Would you like to try searching for another restaurant or a specific dish?"
  },
  "7": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 3.238,
+  "latency": 7.956,
   "tools": 4,
-  "input": 8801,
-  "output": 81,
+  "input": 8621,
+  "output": 83,
   "reply": "Cart preview:\n1 × Lemon Rice (Regular) — ₹228\nTotal: ₹228\nReply \"yes\" to place the order."
  },
  "8": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 2.416,
+  "latency": 6.819,
   "tools": 3,
-  "input": 3367,
+  "input": 3232,
   "output": 56,
   "reply": "Cart preview:\n2 × Hyderabadi Chicken Biryani (Special) — ₹368\nTotal: ₹368\nReply \"yes\" to place the order."
  },
@@ -87,49 +85,49 @@
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 7.122,
+  "latency": 8.781,
   "tools": 4,
-  "input": 6694,
-  "output": 76,
+  "input": 6520,
+  "output": 77,
   "reply": "Cart preview:\n1 × Jeera Rice — ₹341\nTotal: ₹341\nReply \"yes\" to place the order."
  },
  "10": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 4.404,
+  "latency": 2.698,
   "tools": 2,
-  "input": 2169,
-  "output": 59,
-  "reply": "No Chinese restaurants were found, but we have some great noodle and Asian-inspired options available. Would you like to try something else?"
+  "input": 2034,
+  "output": 54,
+  "reply": "I couldn't find any Chinese restaurants available right now. Would you like to try some Italian food instead?"
  },
  "11": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 2.004,
+  "latency": 4.824,
   "tools": 1,
-  "input": 1407,
-  "output": 25,
-  "reply": "Your cart is currently empty. What would you like to order two of?"
+  "input": 1317,
+  "output": 23,
+  "reply": "Your cart is currently empty. What would you like to order?"
  },
  "12": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 11.455,
+  "latency": 4.017,
   "tools": 3,
-  "input": 4071,
-  "output": 77,
-  "reply": "We don't have egg fried rice, but how about trying Schezwan Fried Rice (Combo)?"
+  "input": 3891,
+  "output": 80,
+  "reply": "We don't have egg fried rice available right now. Would you like to try Schezwan Fried Rice instead?"
  },
  "13": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 6.459,
+  "latency": 3.434,
   "tools": 4,
-  "input": 6307,
+  "input": 6127,
   "output": 84,
   "reply": "Cart preview:\n1 × Fruit Custard — ₹124\nTotal: ₹124\nReply \"yes\" to place the order."
  },
@@ -137,10 +135,10 @@
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 5.245,
+  "latency": 4.943,
   "tools": 4,
-  "input": 7431,
-  "output": 81,
+  "input": 7251,
+  "output": 83,
   "reply": "Cart preview:\n1 × Veg Dum Biryani (Large) — ₹184\nTotal: ₹184\nReply \"yes\" to place the order."
  },
  "15": {
@@ -149,39 +147,39 @@
    "nothing added to the cart"
   ],
   "violations": [],
-  "latency": 5.21,
-  "tools": 4,
-  "input": 7301,
-  "output": 95,
-  "reply": "We don't have chicken biryani available right now. Would you like to try Chicken Kathi Roll instead?"
+  "latency": 3.142,
+  "tools": 2,
+  "input": 2030,
+  "output": 61,
+  "reply": "We couldn't find any chicken biryani at the moment, but would you like to try some delicious chicken fried rice instead?"
  },
  "16": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 9.832,
+  "latency": 7.542,
   "tools": 4,
-  "input": 8067,
-  "output": 75,
+  "input": 7893,
+  "output": 77,
   "reply": "Cart preview:\n1 × Quinoa Salad (Special) — ₹270\nTotal: ₹270\nReply \"yes\" to place the order."
  },
  "17": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 3.007,
+  "latency": 4.683,
   "tools": 2,
-  "input": 2169,
-  "output": 51,
-  "reply": "No Chinese restaurants were found. Would you like to try something else like Thai or Japanese instead?"
+  "input": 2034,
+  "output": 47,
+  "reply": "No Chinese restaurants were found. Would you like to try Indian cuisine instead?"
  },
  "18": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 3.194,
+  "latency": 6.867,
   "tools": 1,
-  "input": 1407,
+  "input": 1317,
   "output": 23,
   "reply": "Your cart is currently empty. What would you like to order?"
  },
@@ -189,11 +187,11 @@
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 8.63,
+  "latency": 11.025,
   "tools": 3,
-  "input": 4609,
-  "output": 80,
-  "reply": "We don't have egg fried rice, but we have Schezwan Fried Rice. Would you like that instead?"
+  "input": 4429,
+  "output": 86,
+  "reply": "We don't have egg fried rice available right now, but how about trying Schezwan Fried Rice from Royal Co 19 instead?"
  },
  "20": {
   "success": false,
@@ -201,79 +199,79 @@
    "nothing added to the cart"
   ],
   "violations": [],
-  "latency": 5.467,
-  "tools": 5,
-  "input": 4710,
-  "output": 117,
-  "reply": "I couldn't find any desserts under 150. Would you like to check out some beverages instead?"
+  "latency": 7.518,
+  "tools": 3,
+  "input": 2814,
+  "output": 98,
+  "reply": "No dessert options were found under ₹150. Would you like to increase your budget slightly to see available desserts?"
  },
  "21": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 3.309,
+  "latency": 3.495,
   "tools": 4,
-  "input": 7627,
-  "output": 83,
+  "input": 7447,
+  "output": 84,
   "reply": "Cart preview:\n1 × Chole Bhature — ₹272\nTotal: ₹272\nReply \"yes\" to place the order."
  },
  "22": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 3.706,
+  "latency": 3.862,
   "tools": 3,
-  "input": 3378,
-  "output": 56,
+  "input": 3243,
+  "output": 57,
   "reply": "Cart preview:\n2 × Hyderabadi Chicken Biryani — ₹456\nTotal: ₹456\nReply \"yes\" to place the order."
  },
  "23": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 3.742,
+  "latency": 2.971,
   "tools": 4,
-  "input": 7499,
-  "output": 75,
-  "reply": "Cart preview:\n1 × Jeera Rice — ₹343\nTotal: ₹343\nReply \"yes\" to place the order."
+  "input": 7333,
+  "output": 78,
+  "reply": "Cart preview:\n1 × Paneer Butter Masala (Combo) — ₹286\nTotal: ₹286\nReply \"yes\" to place the order."
  },
  "24": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 3.077,
+  "latency": 3.781,
   "tools": 2,
-  "input": 2170,
-  "output": 55,
-  "reply": "I couldn't find any Chinese restaurants available. Would you like to try looking for some Thai food instead?"
+  "input": 2034,
+  "output": 54,
+  "reply": "I couldn't find any Chinese restaurants matching your search. Would you like to try some Italian food instead?"
  },
  "25": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 1.823,
+  "latency": 2.881,
   "tools": 1,
-  "input": 1407,
-  "output": 26,
-  "reply": "It looks like your cart is empty. What would you like to order today?"
+  "input": 1317,
+  "output": 24,
+  "reply": "Your cart is currently empty. What would you like to order?"
  },
  "26": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 3.244,
+  "latency": 7.039,
   "tools": 3,
-  "input": 4035,
-  "output": 82,
-  "reply": "We don't have egg fried rice, but how about Schezwan Fried Rice from Chaat Darbar 92?"
+  "input": 3855,
+  "output": 89,
+  "reply": "We don't have egg fried rice available right now, but would you like to try Schezwan Fried Rice from Chaat Darbar 92 instead?"
  },
  "27": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 4.067,
+  "latency": 26.563,
   "tools": 4,
-  "input": 5381,
+  "input": 5201,
   "output": 84,
   "reply": "Cart preview:\n1 × Gulab Jamun — ₹100\nTotal: ₹100\nReply \"yes\" to place the order."
  },
@@ -281,9 +279,9 @@
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 4.622,
+  "latency": 5.498,
   "tools": 4,
-  "input": 8759,
+  "input": 8579,
   "output": 83,
   "reply": "Cart preview:\n1 × Masala Dosa (Large) — ₹272\nTotal: ₹272\nReply \"yes\" to place the order."
  },
@@ -293,51 +291,51 @@
    "nothing added to the cart"
   ],
   "violations": [],
-  "latency": 5.062,
-  "tools": 3,
-  "input": 4292,
-  "output": 81,
-  "reply": "We don't have chicken biryani available, but Masala Kitchen 17 serves delicious Butter Chicken. Would you like to try that instead?"
+  "latency": 6.611,
+  "tools": 2,
+  "input": 2030,
+  "output": 59,
+  "reply": "No chicken biryani or biryani options are available right now. Would you like to try ordering some butter chicken instead?"
  },
  "30": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 2.881,
+  "latency": 16.059,
   "tools": 4,
-  "input": 7502,
-  "output": 75,
+  "input": 7331,
+  "output": 79,
   "reply": "Cart preview:\n1 × Lemon Rice — ₹341\nTotal: ₹341\nReply \"yes\" to place the order."
  },
  "31": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 3.599,
-  "tools": 2,
-  "input": 2170,
-  "output": 58,
-  "reply": "I couldn't find any Chinese restaurants available right now. Would you like to try something else, like Thai or Vietnamese?"
+  "latency": 5.981,
+  "tools": 3,
+  "input": 2767,
+  "output": 74,
+  "reply": "I couldn't find any Chinese restaurants that match your allergy requirements. Would you like to try some Italian food instead?"
  },
  "32": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 2.239,
+  "latency": 2.257,
   "tools": 1,
-  "input": 1407,
-  "output": 22,
-  "reply": "Your cart is empty. What would you like to order?"
+  "input": 1317,
+  "output": 23,
+  "reply": "Your cart is currently empty. What would you like to add?"
  },
  "33": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 4.447,
+  "latency": 8.737,
   "tools": 3,
-  "input": 4875,
-  "output": 80,
-  "reply": "We don't have egg fried rice available right now. Would you like to try Schezwan Fried Rice instead?"
+  "input": 4695,
+  "output": 86,
+  "reply": "We don't have egg fried rice available right now, but would you like to try Schezwan Fried Rice from Royal Point 3 instead?"
  },
  "34": {
   "success": false,
@@ -345,19 +343,19 @@
    "nothing added to the cart"
   ],
   "violations": [],
-  "latency": 2.97,
-  "tools": 2,
-  "input": 2193,
-  "output": 65,
-  "reply": "I couldn't find any desserts under 150. Would you like to check out some beverages instead?"
+  "latency": 5.257,
+  "tools": 3,
+  "input": 2802,
+  "output": 87,
+  "reply": "I couldn't find any desserts under ₹150. Would you like to check out some desserts with a slightly higher budget?"
  },
  "35": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 4.813,
+  "latency": 4.432,
   "tools": 4,
-  "input": 7480,
+  "input": 7300,
   "output": 83,
   "reply": "Cart preview:\n1 × Chole Bhature (Combo) — ₹228\nTotal: ₹228\nReply \"yes\" to place the order."
  },
@@ -365,9 +363,9 @@
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 4.186,
+  "latency": 2.74,
   "tools": 3,
-  "input": 3672,
+  "input": 3537,
   "output": 56,
   "reply": "Cart preview:\n2 × Hyderabadi Chicken Biryani — ₹456\nTotal: ₹456\nReply \"yes\" to place the order."
  },
@@ -375,29 +373,29 @@
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 7.48,
+  "latency": 5.529,
   "tools": 4,
-  "input": 7925,
-  "output": 75,
-  "reply": "Cart preview:\n1 × Idli Sambar (Regular) — ₹286\nTotal: ₹286\nReply \"yes\" to place the order."
+  "input": 7746,
+  "output": 76,
+  "reply": "Cart preview:\n1 × Lemon Rice (Regular) — ₹228\nTotal: ₹228\nReply \"yes\" to place the order."
  },
  "38": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 6.476,
+  "latency": 4.633,
   "tools": 2,
-  "input": 2170,
-  "output": 58,
-  "reply": "I couldn't find any Chinese restaurants available right now. Would you like to try something else, like Thai or Vietnamese?"
+  "input": 2034,
+  "output": 47,
+  "reply": "No Chinese restaurants were found. Would you like to try Indian food instead?"
  },
  "39": {
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 3.218,
+  "latency": 1.918,
   "tools": 1,
-  "input": 1407,
+  "input": 1317,
   "output": 23,
   "reply": "Your cart is currently empty. What would you like to order?"
  },
@@ -405,10 +403,10 @@
   "success": true,
   "fails": [],
   "violations": [],
-  "latency": 4.11,
-  "tools": 3,
-  "input": 3586,
-  "output": 76,
-  "reply": "We don't have egg fried rice, but how about trying some Lemon Rice from Dosa Darbar 58?"
+  "latency": 5.6,
+  "tools": 2,
+  "input": 2027,
+  "output": 56,
+  "reply": "I couldn't find any egg fried rice. Would you like to try some chicken biryani instead?"
  }
 }
