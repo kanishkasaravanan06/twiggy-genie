@@ -15,7 +15,7 @@ const order = { order_id: s, status: s, total: n };
 
 const TOOLS = [
   ['search_restaurants', 'Search open restaurants in the user city, filtered by their diet and allergens', c.searchRestaurants,
-    { query: s.optional().describe('dish name such as "chicken biryani", or "dessert"'), cuisine: s.optional(), veg_only: b.optional(), min_spice: n.optional().describe("1 to 5, use 4 for spicy"), max_price: n.optional().describe("price in rupees, pass the full amount such as 300"), min_rating: n.optional(), max_eta: n.optional() },
+    { query: z.string().optional().describe('dish name such as "chicken biryani", or "dessert"'), cuisine: z.string().optional(), veg_only: b.optional(), min_spice: z.number().optional().describe("1 to 5, use 4 for spicy"), max_price: z.number().optional().describe("price in rupees, pass the full amount such as 300"), min_rating: z.number().optional(), max_eta: z.number().optional() },
     { restaurants: z.array(z.object({ id: s, name: s, cuisine: s, rating: n, eta_minutes: n, matching_dishes: n,
       sample_dishes: z.array(z.object({ id: s, name: s, price: n })) })) }],
   ['get_menu', 'Dishes this user can safely eat', c.getMenu, { restaurant_id: s },
@@ -40,7 +40,7 @@ const safe = handler => (req, res) => handler(req, res).catch(e => {   // a DB e
 
 const profile = z.object({
   diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']), allergens: z.array(s).default([]),
-  city: s.min(1), budget: n.positive(), address: s.optional(), lat: n.optional(), lng: n.optional(),
+  city: s.min(1), budget: n.positive(), address: z.string().optional(), lat: z.number().optional(), lng: z.number().optional(),
 });
 const creds = z.object({ email: z.string().email(), password: s.min(8) });
 const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
