@@ -164,3 +164,145 @@ button:disabled{opacity:.55;cursor:wait}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
+
+<style>
+#auth::before{content:none}
+.auth-heading{margin:0;font-size:28px;letter-spacing:-.7px}
+.auth-caption{color:#5c7064;margin:6px 0 22px!important;line-height:1.5!important}
+.auth-tabs{display:flex;gap:6px;padding:5px;background:#edf3ed;border-radius:14px;margin-bottom:22px}
+.auth-tabs button{flex:1;background:transparent;color:#42614d}
+.auth-tabs button[aria-pressed="true"]{background:#16734a;color:white;box-shadow:0 3px 8px #17372b18}
+.auth-field{display:block;margin:12px 0;font-weight:600;font-size:13px}
+#auth .auth-field input,#auth .auth-field select{display:block;width:100%;margin:6px 0;font-weight:400}
+#auth #login,#auth #signup{width:100%;margin:16px 0 0}
+#auth .password-toggle{min-height:32px;padding:3px 8px;background:transparent;color:#16734a;font-size:13px}
+#auth .signup-fields{margin:0;line-height:1.5}
+#auth [hidden]{display:none!important}
+.demo-note{font-size:12px;color:#63786b;margin-top:18px}
+</style>
+<script>
+(() => {
+  const authBox = document.getElementById('auth');
+  const originalSignup = document.getElementById('diet').parentElement;
+  originalSignup.className = 'signup-fields';
+
+  for (const node of [...originalSignup.childNodes]) {
+    if (node.nodeType === 3 || node.nodeName === 'BR') node.remove();
+  }
+
+  const heading = document.createElement('h3');
+  heading.className = 'auth-heading';
+  heading.textContent = 'Good food. Less searching.';
+  const caption = document.createElement('p');
+  caption.className = 'auth-caption';
+  caption.textContent = 'Your cravings, preferences, and next meal in one conversation.';
+
+  const tabs = document.createElement('div');
+  tabs.className = 'auth-tabs';
+  tabs.setAttribute('aria-label', 'Account options');
+  const loginTab = document.createElement('button');
+  const signupTab = document.createElement('button');
+  loginTab.type = signupTab.type = 'button';
+  loginTab.textContent = 'Log in';
+  signupTab.textContent = 'Create account';
+  tabs.append(loginTab, signupTab);
+  authBox.prepend(heading, caption, tabs);
+
+  const labels = {
+    email:'Email address', password:'Password',
+    diet:'Diet preference', allergens:'Allergies (optional, comma separated)',
+    city:'Delivery city', address:'Delivery address', budget:'Default budget (INR)'
+  };
+  for (const [id, text] of Object.entries(labels)) {
+    const input = document.getElementById(id);
+    const label = document.createElement('label');
+    label.className = 'auth-field';
+    label.htmlFor = id;
+    const title = document.createElement('span');
+    title.textContent = text;
+    input.before(label);
+    label.append(title, input);
+  }
+
+  const password = document.getElementById('password');
+  password.autocomplete = 'current-password';
+  document.getElementById('email').autocomplete = 'email';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'password-toggle';
+  toggle.textContent = 'Show password';
+  toggle.setAttribute('aria-pressed', 'false');
+  toggle.onclick = () => {
+    const show = password.type === 'password';
+    password.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Hide password' : 'Show password';
+    toggle.setAttribute('aria-pressed', String(show));
+  };
+  password.parentElement.append(toggle);
+
+  const error = document.getElementById('error');
+  error.setAttribute('role', 'alert');
+  const note = document.createElement('div');
+  note.className = 'demo-note';
+  note.textContent = 'Demo ordering experience. No real payment or food delivery.';
+  authBox.append(note);
+
+  function mode(signup) {
+    originalSignup.hidden = !signup;
+    document.getElementById('login').hidden = signup;
+    loginTab.setAttribute('aria-pressed', String(!signup));
+    signupTab.setAttribute('aria-pressed', String(signup));
+    password.autocomplete = signup ? 'new-password' : 'current-password';
+    error.textContent = '';
+  }
+  loginTab.onclick = () => mode(false);
+  signupTab.onclick = () => mode(true);
+  mode(false);
+})();
+</script>
+
+<style id="food-stickers">
+#auth{position:relative;isolation:isolate}
+#auth::after{
+  content:"🥗   🍜   🍛";
+  display:block;text-align:center;font-size:30px;
+  letter-spacing:14px;margin-top:22px;
+  animation:food-arrive .6s ease-out;
+  pointer-events:none
+}
+.auth-heading::before{
+  content:"Made for your cravings";
+  display:block;color:#16734a;font-size:12px;
+  letter-spacing:1.2px;text-transform:uppercase;
+  margin-bottom:12px
+}
+.demo-note{text-align:center}
+@keyframes food-arrive{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:700px){
+  #auth::after{font-size:25px;letter-spacing:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  #auth::after{animation:none}
+}
+</style>
+
+<style id="food-photo-theme">
+#auth::after{display:none}
+body{
+  max-width:none;margin:0;padding:32px 20px;
+  background:#24382b;
+  background-image:linear-gradient(120deg,#102c24d9,#102c2470),
+  url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=80");
+  background-size:cover;background-position:center;
+  background-attachment:fixed;
+}
+h2{max-width:1000px;margin:0 auto 24px;color:white}
+h2::before{color:#b5e6ac}
+#auth{background:#fffffff5;box-shadow:0 24px 70px #0004}
+@media(max-width:700px){
+  body{padding:20px 12px;background-attachment:scroll}
+}
+</style>
