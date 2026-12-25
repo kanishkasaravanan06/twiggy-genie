@@ -1,4 +1,4 @@
-# Twiggy Genie
+﻿# Twiggy Genie
 Food ordering over MCP: a commerce backend, a remote MCP server and the Genie web agent.
 
 - Live app: https://twiggy-genie-xeyo.onrender.com
@@ -38,7 +38,7 @@ Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_or
 | G2 Preference memory, G3 Live tracking, Bonus | Not built |
 
 ## Eval results
-Run on 2026-12-24 against the live app with `node evals/run.js` (set `BASE`). Constraints are checked against the dataset, separately from the server code. Full output: `evals/results.json`.
+Run on 2026-12-24 against the live app with `node evals/run.js` (set `BASE`). One request that hit a network error was retried. Constraints are checked against the dataset, separately from the server code. Full output: `evals/results.json`.
 
 | Metric | Value |
 |---|---|
