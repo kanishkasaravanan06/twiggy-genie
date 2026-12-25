@@ -1,4 +1,4 @@
-﻿# Twiggy Genie
+# Twiggy Genie
 Food ordering over MCP: a commerce backend, a remote MCP server and the Genie web agent.
 
 - Live app: https://twiggy-genie-xeyo.onrender.com
@@ -12,6 +12,8 @@ Email `demo@example.com`, password `TwiggyDemo#2026` (Veg, peanut allergy, Chenn
     npm install
     cp .env.example .env    # set GEMINI_API_KEY and DATABASE_URL
     npm start               # http://localhost:3000
+
+`npm test` runs the guardrail and order-flow tests (no server or keys needed).
 
 `.env.example` lists the variables. Without `DATABASE_URL`, data is kept in memory only. The dataset is in `data/`.
 
@@ -62,7 +64,7 @@ What changed after the first run (34/40): the model sent wrong numbers such as `
 ## Known gaps
 - Switching restaurants in chat removed an existing cart item without asking first.
 - Budget warnings do not block an order.
-- Confirmation expiry and reuse, early cancellation and live restart recovery are not independently verified.
+- Live restart recovery is not independently verified.
 
 ## AI usage log
 - 22-24 Dec, Claude: drafted the backend, MCP server, database storage, eval script, fixes and documentation.
