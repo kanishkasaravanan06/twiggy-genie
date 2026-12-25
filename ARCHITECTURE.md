@@ -1,4 +1,4 @@
-﻿# Architecture
+# Architecture
 
 ## Components
 
@@ -53,19 +53,15 @@ Cancellation is allowed only during PLACED or ACCEPTED.
 - Queued writes are not a multi-statement database transaction.
 - Conversation history is process-local.
 - Search uses strict dish-name word matching and a small dessert keyword list.
-- The profile budget warning does not persist a separate conversational budget.
+- A price limit stated in chat is kept in process memory for preview warnings.
 - A previously suspected web cart synchronization issue did not reproduce in fresh quantity-change and removal tests.
 - Free hosting may introduce cold-start delays.
 
+## Why the confirmation id lives in code
+A prompt can be ignored or injected; a server check cannot be talked around. `place_order` needs an id issued by `preview_order`, and the Genie model is not given that tool.
+
+## Ask versus act
+The system prompt tells Genie to ask one question only when a request names no food, diet, meal or price. Price and delivery-time limits are parsed from the message in code.
+
 ## Verification
-
-A 25-intent live evaluation reported 21 passes, zero detected constraint violations,
-one API/server error, 3.2 average tool calls, and 9.3-second average latency.
-These checks do not prove complete safety or correctness.
-
-MCP Inspector invoked all eight tools. Manual checks covered search, menu retrieval,
-cart updates, preview, placement, delivered-status tracking, invalid confirmation
-rejection, and rejection of cancellation after delivery.
-
-Remaining verification includes cross-user isolation, expired and reused confirmations,
-successful early cancellation, and independent safety edge-case tests.
+See the eval results and manual checks in README.md. They do not prove complete safety.

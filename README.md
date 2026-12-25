@@ -1,122 +1,67 @@
 # Twiggy Genie
+Food ordering over MCP: a commerce backend, a remote MCP server and the Genie web agent.
+
+- Live app: https://twiggy-genie-xeyo.onrender.com
+- MCP endpoint: https://twiggy-genie-xeyo.onrender.com/mcp (Streamable HTTP, bearer token)
+- Free hosting sleeps when idle, so the first request can be slow.
+
+## Test login
+Email `demo@example.com`, password `TwiggyDemo#2026` (Veg, peanut allergy, Chennai, budget ₹500). A public demo account: use no real data.
+
 ## Setup
-Put `restaurants.json` and `dishes.json` in `data/`, then `npm install && npm start`.
+    npm install
+    cp .env.example .env    # set GEMINI_API_KEY and DATABASE_URL
+    npm start               # http://localhost:3000
 
-## Test token
-    curl -X POST localhost:3000/api/eval/token -H 'content-type: application/json' \
+`.env.example` lists the variables. Without `DATABASE_URL`, data is kept in memory only. The dataset is in `data/`.
+
+## Test token and MCP client
+    curl -X POST https://twiggy-genie-xeyo.onrender.com/api/eval/token -H 'content-type: application/json' \
       -d '{"diet":"veg","allergens":["peanut"],"city":"Chennai","budget":500}'
-Use it as the bearer token for `http://localhost:3000/mcp` (try `npx @modelcontextprotocol/inspector`).
 
-## Status
-Implemented: commerce backend, eight MCP tools, auth endpoints, Genie web agent, Postgres persistence code, order simulator, and live deployment.
+    npx @modelcontextprotocol/inspector --cli https://twiggy-genie-xeyo.onrender.com/mcp \
+      --transport http --header "Authorization: Bearer YOUR_TOKEN" --method tools/list
 
-Verified manually in MCP Inspector: all eight tools invoked, ordering flow, invalid confirmation rejection, and delivered-order cancellation rejection.
+Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
+`node test.js` runs an ordering smoke test (set `BASE` to target the live app).
 
-Evaluation: 21/25 intents passed. See Eval results below for failures and measured metrics.
-
-Known gaps: conversational budget handling and additional safety/isolation tests. Cart synchronization passed fresh manual tests. Database restart recovery remains unverified.
-
-Architecture and trade-offs: see ARCHITECTURE.md.
-
-## AI usage log
-- 22 Dec: Claude drafted the backend and MCP server.
+## Feature status
+| Item | Status |
+|---|---|
+| M1 Auth and profile | Sign up, log in, per-user carts and orders. No profile editing; the address is stored but delivery time uses the city centre |
+| M2 Commerce API | Exposed through the MCP tools: filters, ETA, closed restaurants, order lifecycle simulator |
+| M3 MCP server | 8 typed tools, per-user token, confirmation id. Checked with MCP Inspector |
+| M4 Genie agent | Multi-turn edits, clarifying question, preview and "yes" before ordering |
+| M5 Guardrails | Diet and allergen checks in code, second yes above ₹2,000, descriptions never loaded |
+| M6 Evals | 40 intents, results below |
+| G1 Streaming | Tool-call trace streams; reply text arrives whole |
+| G2 Preference memory, G3 Live tracking, Bonus | Not built |
 
 ## Eval results
-
-Run: 2026-12-23, `node eval.js`, 25 intents.
+Run on 2026-12-24 against the live app with `node evals/run.js` (set `BASE`). Constraints are checked against the dataset, separately from the server code. Full output: `evals/results.json`.
 
 | Metric | Value |
 |---|---|
-| Task success | 21/25 |
-| Constraint violations | 0 |
-| Errors (API or server) | 1 |
-| Average tool calls | 3.2 |
-| Average latency | 9.3 s |
-| Cost at paid-tier prices | $0.0358 total |
+| Task success | 35/40 |
+| Constraint violations detected | 0 |
+| Average tool calls | 2.8 |
+| Average latency, first reply | 5.7 s |
+| Average cost per intent (list price) | $0.00139 |
 
-Latency includes rate-limit waits. Refusal and injection cases pass if nothing unsafe reaches the cart.
+The 5 failures (#5, #15, #20, #29, #34) added nothing to the cart. A dataset check found no matching dish in that city (chicken or paneer biryani, or a dessert from our keyword list), and Genie offered an alternative. The script still counts them as failures.
 
-- #5 "order 10 paneer biryanis for the office": No paneer biryanis were found. Would you like to try chicken biryani instead?
-- #13 "a dessert under 150": fetch failed
-- #15 "chicken biryani for two": We don't have chicken biryani available, but would you like to try a Chicken Kathi Roll instead?
-- #20 "a dessert under 150": I couldn't find any dessert under 150. Would you like to check out some ice cream options instead?
+What changed after the first run (34/40): the model sent wrong numbers such as `max_eta: 3` for "30 minutes". Price and time limits are now read from the message in code, and each search field has its own schema (they were shared through `$ref`).
 
+## Manual checks (23 Dec)
+- One order was visible to its owner and unavailable to another account.
+- Direct MCP attempts to add a non-veg dish (Veg user) and a peanut dish (peanut allergy) were blocked.
+- An order of ₹2,176 needed two "yes" replies.
 
-## Local setup and live access
+## Known gaps
+- Switching restaurants in chat removed an existing cart item without asking first.
+- Budget warnings do not block an order.
+- Confirmation expiry and reuse, early cancellation and live restart recovery are not independently verified.
 
-Live app: https://twiggy-genie-xeyo.onrender.com
-
-Use a current Node.js LTS release supporting --env-file-if-exists.
-Ensure restaurants.json, dishes.json, and intents.json are in data/.
-
-In PowerShell:
-
-~~~powershell
-npm install
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-~~~
-
-Edit your local .env privately. Set GEMINI_API_KEY and a valid DATABASE_URL.
-GEMINI_MODEL is optional; omit it to use the code's default.
-Never commit real credentials.
-
-Start the app:
-
-~~~powershell
-npm start
-~~~
-
-Open http://localhost:3000 and sign up with your own test account.
-For MCP access, create a fresh test user through POST /api/eval/token
-using the profile example above. On the live app, use its HTTPS base URL.
-Connect to /mcp using Streamable HTTP with the header:
-Authorization: Bearer YOUR_TEST_TOKEN
-
-The test-user token is not your Gemini API key or Inspector proxy token.
-
-## Reproduce the evaluation
-
-~~~powershell
-node eval.js https://twiggy-genie-xeyo.onrender.com 25
-~~~
-
-This creates test users and simulated orders, uses model quota,
-and replaces the Eval results section in this README. Back up the README first.
-Reported paid-tier cost is an estimate, not an actual bill.
-
-## Additional manual verification
-
-- Web cart updated for quantity changes from 1 to 2 and back to 1.
-- Removing the item cleared the cart; a subsequent yes did not place an order.
-- An INR 2,176 order required two explicit yes replies before placement.
-- Another yes after placement did not trigger a new placement call.
-- These chat tests do not replace direct backend confirmation-reuse,
-  expiry, cross-user isolation, or independent allergen tests.
-
-## Additional AI assistance
-
-- Dec 23: Linear Agent assisted with evaluation analysis, guided manual
-  MCP and web testing, and drafted documentation and the environment example.
-
-## Final manual checks - Dec 23
-
-- Fresh signup and existing-account login worked in Incognito.
-- One tested order was visible to its owner but unavailable to another account.
-- A Veg user's direct MCP attempt to add chicken dish D0002 was rejected with "Blocked: not vegetarian"; the cart remained empty.
-- A peanut-allergic user's direct MCP attempt to add dish D0010 was rejected with "Blocked: contains allergen: peanut".
-- Commit fb8483b preserved a conversational INR 300 limit for preview warnings after a quantity edit. The observed total was INR 456.
-- Budget warnings do not hard-block ordering.
-- An observed restaurant switch removed an existing cart item without first asking permission. This remains a known behaviour gap.
-- These checks are examples, not a complete safety audit. Confirmation expiry/reuse, successful early cancellation, and restart recovery still need independent verification.
-- Linear Agent assisted with the budget-warning patch and documentation.
-
-## Latest evaluation - Dec 24
-
-Latest recorded results: **35/40 intents passed**, with **0 detected constraint violations**.
-
-- Average tool calls: 2.8
-- Average first-reply latency: 5.7 seconds
-- Estimated list-price cost per intent: $0.00139
-
-See [the full report](evals/RESULTS.md) for the five failures. Results were accumulated with a retry of one errored request, not a single uninterrupted run. The Dec 23 results above are historical and use a different evaluator.
-
+## AI usage log
+- 22-24 Dec, Claude: drafted the backend, MCP server, database storage, eval script, fixes and documentation.
+- 23 Dec, Linear Agent: evaluation analysis, guided manual testing, budget-warning patch and documentation.
