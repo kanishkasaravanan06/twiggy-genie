@@ -77,3 +77,90 @@ $('mic').onclick = () => {
 $('send').onclick = () => { voice = false; send(); };
 $('msg').onkeydown = e => { if (e.key === 'Enter') { voice = false; send(); } };
 </script>
+
+<style id="twiggy-polish">
+:root{color-scheme:light;--green:#16734a;--ink:#17372b}
+*{box-sizing:border-box}
+body{
+  max-width:1120px;min-height:100vh;padding:36px 24px;
+  font:15px/1.6 system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(ellipse at top left,#def5df,transparent 60%),#f6f8f4
+}
+h2{font-size:32px;letter-spacing:-1px;margin:0 0 24px}
+h2::before{content:"✦ ";color:var(--green)}
+#auth{
+  max-width:680px;margin:36px auto;padding:32px;
+  background:#fff;border:1px solid #dce8df;border-radius:24px;
+  box-shadow:0 16px 48px #17372b12;animation:arrive .4s ease-out
+}
+#auth::before{
+  content:"Your next meal starts here.";
+  display:block;font-size:25px;font-weight:750;margin-bottom:20px
+}
+#auth p{line-height:2}
+input,select{
+  max-width:100%;min-height:48px;border:1px solid #cbd9cf;
+  border-radius:12px;background:#fbfdfb;color:var(--ink);
+  padding:12px;margin:5px 3px;transition:border-color .2s,box-shadow .2s
+}
+input:focus,select:focus{
+  outline:2px solid #28945a;outline-offset:2px;
+  box-shadow:0 0 0 5px #28945a12
+}
+#email,#password{width:calc(50% - 10px)}
+button{
+  min-height:46px;border:0;border-radius:12px;padding:11px 20px;
+  background:var(--green);color:white;font-weight:650;cursor:pointer;
+  transition:transform .15s,background .15s
+}
+button:hover:not(:disabled){background:#105c3b;transform:translateY(-1px)}
+button:focus-visible{outline:3px solid #e7aa31;outline-offset:3px}
+button:disabled{opacity:.55;cursor:wait}
+#error{color:#a52727;line-height:1.5}
+#app{gap:20px;align-items:flex-start;animation:arrive .35s ease-out}
+#left{
+  flex:2;min-width:0;background:white;padding:18px;
+  border:1px solid #dce8df;border-radius:20px
+}
+#log{height:58vh;min-height:280px;padding:8px}
+#log:empty::before{
+  content:"Hi! Tell me what you're craving. Try: spicy vegetarian food under ₹300.";
+  display:block;padding:22px;background:#eef7ef;border-radius:16px;color:#42614d
+}
+#log div{
+  padding:13px 16px;margin:12px 0;background:#eef5ef;
+  border-radius:16px;animation:arrive .22s ease-out;overflow-wrap:anywhere
+}
+#log .me{background:#16734a;color:white;margin-left:15%}
+#log .tool{
+  font:12px/1.6 monospace;color:#526759;background:#f5f7f4;
+  padding:8px 12px;border-left:3px solid #a2c6ab;border-radius:6px
+}
+#cart{
+  flex:1;min-width:240px;background:#fff;border:1px solid #dce8df;
+  border-radius:20px;padding:24px;box-shadow:0 8px 24px #17372b08;
+  position:sticky;top:20px;overflow-wrap:anywhere
+}
+#cart::before{
+  content:"Your cart";display:block;font-size:20px;
+  font-weight:750;margin-bottom:16px
+}
+#msg{width:calc(100% - 160px)!important}
+@keyframes arrive{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:700px){
+  body{padding:20px 12px}
+  h2{font-size:27px}
+  #auth{margin:16px auto;padding:22px}
+  #email,#password,#auth input,#auth select{width:100%;margin:6px 0}
+  #app{flex-direction:column}
+  #left,#cart{width:100%;flex:auto}
+  #cart{position:static;min-width:0}
+  #msg{width:100%!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
