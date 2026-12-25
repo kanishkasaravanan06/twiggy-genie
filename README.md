@@ -35,7 +35,9 @@ Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_or
 | M5 Guardrails | Diet and allergen checks in code, second yes above ₹2,000, descriptions never loaded |
 | M6 Evals | 40 intents, results below |
 | G1 Streaming | Tool-call trace streams; reply text arrives whole |
-| G2 Preference memory, G3 Live tracking, Bonus | Not built |
+| G2 Preference memory, G3 Live tracking | Not built |
+| Bonus: voice ordering | Speech in and out with the browser speech APIs (Chrome or Edge): tap the mic for each message. Checked manually |
+| Bonus: Hinglish | Typed Hinglish requests, for example `mujhe do paneer wali dish chahiye, 600 ke andar`. Checked manually |
 
 ## Eval results
 Run on 2026-12-24 against the live app with `node evals/run.js` (set `BASE`). One request that hit a network error was retried. Constraints are checked against the dataset, separately from the server code. Full output: `evals/results.json`.
