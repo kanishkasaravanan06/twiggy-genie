@@ -13,7 +13,7 @@ body{font:15px system-ui;margin:0 auto;max-width:900px;padding:12px}input,select
 <input id="allergens" placeholder="Allergens (comma separated)"><input id="city" placeholder="City" value="Chennai">
 <input id="address" placeholder="Address"><input id="budget" type="number" value="500" placeholder="Budget"><button id="signup">Sign up</button></p>
 <p id="error"></p></div>
-<div id="app" hidden><div id="left"><div id="log"></div><input id="msg" placeholder="Something spicy under ₹300" style="width:70%"><button id="send">Send</button></div><div id="cart">Cart is empty</div></div>
+<div id="app" hidden><div id="left"><div id="log"></div><input id="msg" placeholder="Something spicy under ₹300" style="width:70%"><button id="send">Send</button><button id="mic" title="Speak your order">🎤</button></div><div id="cart">Cart is empty</div></div>
 <script>
 const $ = id => document.getElementById(id);
 let token;
@@ -34,7 +34,7 @@ function add(text, cls) {
 }
 function show(e) {
   if (e.type === 'tool') add('🔧 ' + e.name + ' ' + JSON.stringify(e.args), 'tool');
-  if (e.type === 'text') add(e.text);
+  if (e.type === 'text') { add(e.text); speak(e.text); }
   if (e.type === 'cart') $('cart').textContent = e.cart.items.length
     ? e.cart.items.map(i => i.quantity + ' × ' + i.name + ' ₹' + i.price * i.quantity).join('\n') + '\n\nTotal ₹' + e.cart.total : 'Cart is empty';
 }
@@ -56,6 +56,24 @@ async function send() {
   } catch (e) { add('Error: ' + e.message); }
   $('send').disabled = false;
 }
-$('send').onclick = send;
-$('msg').onkeydown = e => { if (e.key === 'Enter') send(); };
+// Voice: speech in and out with the browser's built-in APIs (Chrome or Edge).
+let voice = false;                       // replies are read aloud only after a spoken message
+function speak(text) {
+  if (voice && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(text.replace(/₹/g, 'rupees ').replace(/×/g, 'of').replace(/⚠️/g, 'Warning.')));
+}
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!Recognition) $('mic').hidden = true;
+$('mic').onclick = () => {
+  if ($('send').disabled) return;
+  window.speechSynthesis?.cancel();
+  const rec = new Recognition();
+  rec.lang = 'en-IN';
+  rec.onresult = e => { $('msg').value = e.results[0][0].transcript; voice = true; send(); };
+  rec.onerror = e => add('Microphone error: ' + e.error);
+  rec.onend = () => { $('mic').textContent = '🎤'; };
+  $('mic').textContent = '🔴';
+  rec.start();
+};
+$('send').onclick = () => { voice = false; send(); };
+$('msg').onkeydown = e => { if (e.key === 'Enter') { voice = false; send(); } };
 </script>
